@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Partner Dashboard — Absolute Fresh</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F9FAFB;min-height:100vh}
+    
+    /* Top bar */
+    .topbar{background:#fff;border-bottom:1px solid #E5E7EB;padding:12px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:50}
+    .logo{font-size:1.3rem}
+    .topbar-title{flex:1;font-weight:600;color:#111827;font-size:.9rem}
+    .profile-chip{background:#F3F4F6;color:#374151;border-radius:8px;padding:4px 12px;font-size:.75rem;font-weight:600}
+    .logout-btn{background:none;border:1px solid #E5E7EB;color:#6B7280;border-radius:6px;padding:4px 10px;font-size:.8rem;cursor:pointer}
+    
+    /* Stats grid */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:#fff;border-bottom:1px solid #E5E7EB}
+    .stat-card{text-align:center;padding:12px 8px}
+    .stat-val{font-size:1.4rem;font-weight:700;font-family:monospace;color:#111827}
+    .stat-lbl{font-size:.7rem;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+    
+    /* Content */
+    .content{padding:16px;max-width:800px;margin:0 auto}
+    
+    /* Create button */
+    .create-btn{width:100%;background:#16A34A;color:#fff;border:none;border-radius:10px;padding:16px;font-size:1rem;font-weight:600;cursor:pointer;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .create-btn:active{background:#15803D}
+    
+    /* Section */
+    .section{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #E5E7EB}
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .section-title{font-weight:600;color:#111827;font-size:.9rem}
+    .section-badge{background:#F3F4F6;color:#6B7280;border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:600}
+    
+    /* Coupon card */
+    .coupon-card{border:1px solid #E5E7EB;border-radius:10px;padding:14px;margin-bottom:10px;background:#FAFAFA}
+    .coupon-header{display:flex;align-items:start;justify-content:space-between;margin-bottom:10px}
+    .coupon-code{font-size:1.1rem;font-weight:700;font-family:monospace;color:#16A34A}
+    .coupon-status{font-size:.7rem;padding:3px 8px;border-radius:6px;font-weight:600}
+    .status-active{background:#D1FAE5;color:#065F46}
+    .status-expired{background:#FEE2E2;color:#991B1B}
+    .coupon-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.75rem;color:#6B7280;margin-bottom:10px}
+    .coupon-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:10px;border-top:1px solid #E5E7EB}
+    .coupon-stat{text-align:center}
+    .coupon-stat-val{font-size:1rem;font-weight:700;font-family:monospace;color:#111827}
+    .coupon-stat-lbl{font-size:.65rem;color:#9CA3AF;margin-top:2px}
+    .coupon-actions{margin-top:10px;display:flex;gap:6px}
+    .coupon-btn{flex:1;background:#fff;border:1px solid #D1D5DB;color:#374151;border-radius:6px;padding:8px;font-size:.75rem;cursor:pointer}
+    .coupon-btn:active{background:#F9FAFB}
+    
+    /* Empty state */
+    .empty{text-align:center;padding:2rem 1rem;color:#9CA3AF}
+    .empty-icon{font-size:2rem;margin-bottom:8px}
+    .empty-text{font-size:.85rem}
+    
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:100}
+    .modal-overlay.show{display:flex}
+    .modal{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:90vh;overflow-y:auto}
+    .modal-handle{width:32px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 16px}
+    .modal h3{font-size:1.05rem;font-weight:600;color:#111827;margin-bottom:12px}
+    .form-group{margin-bottom:14px}
+    .form-label{display:block;font-size:.8rem;font-weight:500;color:#374151;margin-bottom:5px}
+    .form-input{width:100%;padding:11px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:.9rem;font-family:inherit;outline:none}
+    .form-input:focus{border-color:#16A34A}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .err-msg{background:#FEE2E2;color:#991B1B;border-radius:6px;padding:10px;font-size:.8rem;margin-bottom:10px;display:none}
+    .err-msg.show{display:block}
+    .info-msg{background:#DBEAFE;color:#1E40AF;border-radius:6px;padding:10px;font-size:.78rem;margin-bottom:10px;line-height:1.4}
+    .modal-actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+    .btn-cancel{background:#fff;border:1px solid #D1D5DB;color:#6B7280;border-radius:8px;padding:12px;font-size:.88rem;cursor:pointer}
+    .btn-submit{background:#16A34A;color:#fff;border:none;border-radius:8px;padding:12px;font-size:.88rem;font-weight:600;cursor:pointer}
+    .btn-submit:disabled{opacity:.5}
+    
+    /* QR modal */
+    .qr-display{text-align:center;padding:20px}
+    .qr-img{max-width:250px;margin:0 auto 16px;border:1px solid #E5E7EB;border-radius:8px}
+    .qr-actions{display:flex;gap:8px}
+    .qr-btn{flex:1;background:#F3F4F6;border:none;color:#374151;border-radius:8px;padding:10px;font-size:.85rem;cursor:pointer}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="logo">🥬</span>
+  <div class="topbar-title">Partner Dashboard</div>
+  <span class="profile-chip" id="profile-name">—</span>
+  <button class="logout-btn" onclick="logout()">Sign Out</button>
+</div>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-val" id="stat-orders">0</div>
+    <div class="stat-lbl">Orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" style="color:#16A34A" id="stat-revenue">₹0</div>
+    <div class="stat-lbl">Revenue</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" style="color:#F59E0B" id="stat-commission">₹0</div>
+    <div class="stat-lbl">Commission</div>
+  </div>
+</div>
+
+<div class="content">
+  <button class="create-btn" onclick="openCreateCoupon()">
+    <span style="font-size:1.2rem">➕</span>
+    Create New Coupon
+  </button>
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Your Coupons</div>
+      <div class="section-badge" id="coupon-count">0 active</div>
+    </div>
+    <div id="coupons-list">
+      <div class="empty">
+        <div class="empty-icon">🎟️</div>
+        <div class="empty-text">No coupons yet. Create your first one!</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Performance</div>
+    </div>
+    <div style="font-size:.85rem;color:#6B7280;line-height:1.6">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F3F4F6">
+        <span>Discount Ceiling</span>
+        <strong style="color:#111827" id="ceiling">—%</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F3F4F6">
+        <span>Total Clicks</span>
+        <strong style="color:#111827" id="clicks">0</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F3F4F6">
+        <span>Conversion Rate</span>
+        <strong style="color:#111827" id="conversion">—%</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0">
+        <span>Commission Tier</span>
+        <strong style="color:#F59E0B" id="tier">Bronze</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Coupon Modal -->
+<div class="modal-overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Create New Coupon</h3>
+    <div id="create-err" class="err-msg"></div>
+    <div class="info-msg">
+      Your current discount ceiling: <strong id="ceiling-info">—%</strong>. 
+      Set any discount up to this limit. Earn ₹30-75 per delivered order!
+    </div>
+    <form id="create-form">
+      <div class="form-group">
+        <label class="form-label">Coupon Code</label>
+        <input id="c-code" class="form-input" placeholder="PRIYA20" style="text-transform:uppercase" required/>
+        <div style="font-size:.72rem;color:#6B7280;margin-top:4px">6-12 characters, letters & numbers only</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Discount %</label>
+          <input id="c-discount" type="number" class="form-input" placeholder="20" min="5" step="1" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valid Days</label>
+          <input id="c-days" type="number" class="form-input" value="30" min="7" max="90"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Min Order Value (₹)</label>
+        <input id="c-min" type="number" class="form-input" placeholder="0" min="0" step="50"/>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeCreateModal()">Cancel</button>
+        <button type="submit" class="btn-submit" id="create-btn">Create Coupon</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- QR Modal -->
+<div class="modal-overlay" id="qr-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Your QR Code</h3>
+    <div class="qr-display">
+      <div id="qr-code" class="qr-img"></div>
+      <div style="font-size:.85rem;color:#6B7280;margin-bottom:12px">
+        Scan to apply <strong id="qr-coupon-code" style="color:#111827">—</strong>
+      </div>
+      <div class="qr-actions">
+        <button class="qr-btn" onclick="downloadQR()">Download</button>
+        <button class="qr-btn" onclick="closeQRModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+  const SUPABASE_URL = 'https://fbfopgzblqmsflkfejwa.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_r7mYhsyIKtBjBKzxH8St9g_OHjTU-RQ';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  
+  let currentInfluencer = null;
+  let currentQRCode = null;
+  
+  // Init
+  (async () => {
+    const stored = localStorage.getItem('influencer');
+    if (!stored) { location.href = 'login.html'; return; }
+    currentInfluencer = JSON.parse(stored);
+    
+    // Fetch fresh data
+    const { data } = await db.from('influencers')
+      .select('*').eq('id', currentInfluencer.id).single();
+    if (data) {
+      currentInfluencer = data;
+      localStorage.setItem('influencer', JSON.stringify(data));
+    }
+    
+    document.getElementById('profile-name').textContent = currentInfluencer.name.split(' ')[0];
+    document.getElementById('ceiling-info').textContent = currentInfluencer.discount_ceiling + '%';
+    
+    await Promise.all([loadStats(), loadCoupons()]);
+  })();
+  
+  async function loadStats() {
+    document.getElementById('stat-orders').textContent = currentInfluencer.total_orders || 0;
+    document.getElementById('stat-revenue').textContent = '₹' + (currentInfluencer.total_revenue || 0).toLocaleString('en-IN');
+    document.getElementById('stat-commission').textContent = '₹' + (currentInfluencer.total_commission_earned || 0).toLocaleString('en-IN');
+    document.getElementById('ceiling').textContent = (currentInfluencer.discount_ceiling || 25) + '%';
+    
+    // Calculate tier
+    const orders = currentInfluencer.total_orders || 0;
+    const tier = orders >= 31 ? '🥇 Gold (₹75/order)' : orders >= 11 ? '🥈 Silver (₹50/order)' : '🥉 Bronze (₹30/order)';
+    document.getElementById('tier').textContent = tier;
+    
+    // Get clicks (table may not exist yet)
+    try {
+      const { data: clicks } = await db.from('influencer_clicks')
+        .select('id', { count: 'exact' })
+        .eq('influencer_id', currentInfluencer.id);
+      document.getElementById('clicks').textContent = clicks?.length || 0;
+      const conv = clicks?.length > 0 ? ((currentInfluencer.total_orders / clicks.length) * 100).toFixed(1) : 0;
+      document.getElementById('conversion').textContent = conv + '%';
+    } catch(_) {
+      document.getElementById('clicks').textContent = '—';
+      document.getElementById('conversion').textContent = '—';
+    }
+  }
+  
+  async function loadCoupons() {
+    const { data: coupons } = await db.from('coupons')
+      .select('*')
+      .eq('influencer_id', currentInfluencer.id)
+      .order('created_at', { ascending: false });
+    
+    const active = (coupons || []).filter(c => c.status === 'active');
+    document.getElementById('coupon-count').textContent = active.length + ' active';
+    
+    if (!coupons || coupons.length === 0) {
+      document.getElementById('coupons-list').innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">🎟️</div>
+          <div class="empty-text">No coupons yet. Create your first one!</div>
+        </div>`;
+      return;
+    }
+    
+    document.getElementById('coupons-list').innerHTML = coupons.map(c => {
+      const statusClass = c.status === 'active' ? 'status-active' : 'status-expired';
+      const statusText = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+      const expires = new Date(c.expires_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      
+      return `
+        <div class="coupon-card">
+          <div class="coupon-header">
+            <div class="coupon-code">${c.code}</div>
+            <div class="coupon-status ${statusClass}">${statusText}</div>
+          </div>
+          <div class="coupon-meta">
+            <div>💰 ${c.discount_value}% off</div>
+            <div>📅 Expires ${expires}</div>
+            <div>🎯 Min ₹${c.min_order_value || 0}</div>
+            <div>✓ ${c.times_used}/${c.usage_limit_total || '∞'} uses</div>
+          </div>
+          <div class="coupon-stats">
+            <div class="coupon-stat">
+              <div class="coupon-stat-val">${c.times_used}</div>
+              <div class="coupon-stat-lbl">Uses</div>
+            </div>
+            <div class="coupon-stat">
+              <div class="coupon-stat-val">—</div>
+              <div class="coupon-stat-lbl">Clicks</div>
+            </div>
+            <div class="coupon-stat">
+              <div class="coupon-stat-val">—</div>
+              <div class="coupon-stat-lbl">Revenue</div>
+            </div>
+          </div>
+          <div class="coupon-actions">
+            <button class="coupon-btn" onclick="showQR('${c.code}', '${c.short_link || ''}')">📱 QR Code</button>
+            <button class="coupon-btn" onclick="copyLink('${c.short_link || c.code}')">🔗 Copy Link</button>
+            ${c.status === 'active' ? `<button class="coupon-btn" onclick="pauseCoupon('${c.id}')">⏸ Pause</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+  
+  // Create coupon
+  function openCreateCoupon() {
+    document.getElementById('create-err').classList.remove('show');
+    document.getElementById('create-form').reset();
+    document.getElementById('c-days').value = 30;
+    document.getElementById('create-modal').classList.add('show');
+  }
+  
+  function closeCreateModal() {
+    document.getElementById('create-modal').classList.remove('show');
+  }
+  
+  document.getElementById('create-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = document.getElementById('c-code').value.trim().toUpperCase();
+    const discount = parseFloat(document.getElementById('c-discount').value);
+    const days = parseInt(document.getElementById('c-days').value);
+    const minOrder = parseFloat(document.getElementById('c-min').value) || 0;
+    const err = document.getElementById('create-err');
+    const btn = document.getElementById('create-btn');
+    
+    // Validation
+    if (!/^[A-Z0-9]{6,12}$/.test(code)) {
+      err.textContent = 'Code must be 6-12 characters, letters & numbers only';
+      err.classList.add('show');
+      return;
+    }
+    
+    if (discount > currentInfluencer.discount_ceiling) {
+      err.textContent = `Discount cannot exceed your ceiling of ${currentInfluencer.discount_ceiling}%`;
+      err.classList.add('show');
+      return;
+    }
+    
+    if (discount < 5 || discount > 50) {
+      err.textContent = 'Discount must be between 5% and 50%';
+      err.classList.add('show');
+      return;
+    }
+    
+    btn.disabled = true;
+    btn.textContent = 'Creating...';
+    err.classList.remove('show');
+    
+    try {
+      const expiresOn = new Date();
+      expiresOn.setDate(expiresOn.getDate() + days);
+      
+      const { data, error } = await db.from('coupons').insert({
+        code,
+        influencer_id: currentInfluencer.id,
+        discount_type: 'percentage',
+        discount_value: discount,
+        min_order_value: minOrder,
+        expires_on: expiresOn.toISOString(),
+        short_link: `af.in/${code.toLowerCase()}`,
+        status: 'active',
+        created_by: currentInfluencer.id
+      }).select().single();
+      
+      if (error) {
+        if (error.message.includes('unique') || error.code === '23505') {
+          err.textContent = 'This code is already taken. Try a different one.';
+        } else {
+          err.textContent = error.message;
+        }
+        err.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = 'Create Coupon';
+        return;
+      }
+      
+      closeCreateModal();
+      await loadCoupons();
+      
+    } catch (error) {
+      err.textContent = 'Failed to create coupon. Please try again.';
+      err.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Create Coupon';
+    }
+  });
+  
+  // QR code
+  function showQR(code, link) {
+    currentQRCode = link || `https://absolutefresh.com?coupon=${code}`;
+    document.getElementById('qr-coupon-code').textContent = code;
+    document.getElementById('qr-code').innerHTML = '';
+    QRCode.toCanvas(document.createElement('canvas'), currentQRCode, {
+      width: 250,
+      margin: 2
+    }, (err, canvas) => {
+      if (!err) document.getElementById('qr-code').appendChild(canvas);
+    });
+    document.getElementById('qr-modal').classList.add('show');
+  }
+  
+  function closeQRModal() {
+    document.getElementById('qr-modal').classList.remove('show');
+  }
+  
+  function downloadQR() {
+    const canvas = document.querySelector('#qr-code canvas');
+    if (canvas) {
+      const link = document.createElement('a');
+      link.download = `qr-${document.getElementById('qr-coupon-code').textContent}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  }
+  
+  function copyLink(link) {
+    navigator.clipboard.writeText(link);
+    alert('Link copied: ' + link);
+  }
+  
+  async function pauseCoupon(id) {
+    if (!confirm('Pause this coupon?')) return;
+    await db.from('coupons').update({ status: 'paused' }).eq('id', id);
+    loadCoupons();
+  }
+  
+  function logout() {
+    localStorage.removeItem('influencer');
+    location.href = 'login.html';
+  }
+  
+  // Close modals on backdrop click
+  ['create-modal', 'qr-modal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      if (e.target.id === id) document.getElementById(id).classList.remove('show');
+    });
+  });
+</script>
+</body>
+</html>

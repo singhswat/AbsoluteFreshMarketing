@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Marketing Admin — Absolute Fresh</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0F172A;color:#CBD5E1;min-height:100vh}
+
+    /* ── Login screen ── */
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(160deg,#0F172A 0%,#1E293B 100%)}
+    .login-card{background:#1E293B;border:1px solid #334155;border-radius:20px;padding:32px 24px;width:100%;max-width:380px}
+    .login-logo{text-align:center;font-size:2.5rem;margin-bottom:8px}
+    .login-title{text-align:center;font-size:1.1rem;font-weight:700;color:#F1F5F9;margin-bottom:4px}
+    .login-sub{text-align:center;font-size:.78rem;color:#64748B;margin-bottom:24px}
+    .lbl{display:block;font-size:.72rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+    .inp{width:100%;background:#0F172A;border:1.5px solid #334155;color:#F1F5F9;border-radius:10px;padding:13px 14px;font-size:.95rem;font-family:inherit;outline:none;transition:border .15s;-webkit-appearance:none}
+    .inp:focus{border-color:#22C55E}
+    .field{margin-bottom:16px}
+    .login-btn{width:100%;background:#16A34A;color:#fff;border:none;border-radius:10px;padding:14px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:4px}
+    .login-btn:active{background:#15803D}
+    .login-btn:disabled{opacity:.5;cursor:not-allowed}
+    .login-err{background:#450a0a;border:1px solid #7f1d1d;color:#FCA5A5;border-radius:8px;padding:10px 12px;font-size:.82rem;margin-bottom:14px;display:none}
+    .login-err.show{display:block}
+
+    /* ── App shell ── */
+    #app{display:none}
+    .top-bar{background:#1E293B;border-bottom:1px solid #334155;padding:10px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:50}
+    .top-bar-title{font-weight:600;color:#F1F5F9;font-size:.88rem;flex:1}
+    .chip{background:#052e16;color:#4ADE80;border-radius:6px;padding:2px 10px;font-size:.7rem;font-weight:700}
+    .sign-out{background:none;border:1px solid #334155;color:#64748B;border-radius:6px;padding:4px 10px;font-size:.78rem;cursor:pointer}
+
+    .page-wrap{padding:12px 12px 80px}
+
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+    .s-card{background:#1E293B;border:1px solid #334155;border-radius:10px;padding:12px;text-align:center}
+    .s-lbl{font-size:.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+    .s-val{font-size:1.3rem;font-weight:700;font-family:monospace}
+
+    /* Toolbar */
+    .toolbar{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+    .t-btn{background:#1E293B;border:1px solid #334155;color:#94A3B8;border-radius:6px;padding:7px 14px;font-size:.8rem;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    .t-btn.active{background:#052e16;border-color:#166534;color:#4ADE80}
+
+    /* Table */
+    .grid-wrap{background:#1E293B;border:1px solid #334155;border-radius:12px;overflow:hidden;overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:500px}
+    thead th{background:#0F172A;color:#64748B;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid #334155}
+    tbody tr{border-bottom:1px solid #0F172A;transition:background .1s}
+    tbody tr:hover{background:#0F172A}
+    td{padding:10px 12px;color:#CBD5E1;vertical-align:middle}
+    td.bold{font-weight:600;color:#F1F5F9}
+    td.mono{font-family:monospace;font-weight:600}
+    td.green{color:#4ADE80}
+    td.amber{color:#FBBF24}
+    .act-btn{background:none;border:1px solid #334155;color:#94A3B8;border-radius:5px;padding:3px 10px;font-size:.72rem;cursor:pointer}
+    .act-btn:hover{border-color:#22C55E;color:#4ADE80}
+
+    /* Pills */
+    .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.68rem;font-weight:600}
+    .pill-active{background:#0c2340;color:#60A5FA}
+    .pill-verified{background:#052e16;color:#4ADE80}
+    .pill-paused{background:#1c1917;color:#78716C}
+
+    /* Commission badge */
+    .tier-gold{color:#FBBF24;font-weight:700}
+    .tier-silver{color:#94A3B8;font-weight:700}
+    .tier-bronze{color:#b45309;font-weight:700}
+
+    /* Empty */
+    .empty-row td{text-align:center;color:#475569;padding:2.5rem!important}
+
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;z-index:100}
+    .modal-overlay.show{display:flex}
+    .sheet{background:#1E293B;border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:90vh;overflow-y:auto}
+    .handle{width:32px;height:4px;background:#334155;border-radius:2px;margin:0 auto 16px}
+    .sheet h3{font-size:.95rem;font-weight:600;color:#F1F5F9;margin-bottom:6px}
+    .sheet-sub{font-size:.78rem;color:#64748B;margin-bottom:14px}
+    .sinp{width:100%;background:#0F172A;border:1.5px solid #334155;color:#F1F5F9;border-radius:8px;padding:11px 12px;font-size:.9rem;font-family:inherit;outline:none}
+    .sinp:focus{border-color:#22C55E}
+    .hint{font-size:.7rem;color:#475569;margin-top:4px}
+    .m-actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
+    .m-cancel{background:none;border:1px solid #334155;color:#94A3B8;border-radius:8px;padding:12px;font-size:.88rem;cursor:pointer}
+    .m-save{background:#16A34A;color:#fff;border:none;border-radius:8px;padding:12px;font-size:.88rem;font-weight:600;cursor:pointer}
+    .m-save:disabled{opacity:.5}
+
+    /* Section heading */
+    .section-head{font-size:.7rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.07em;margin:16px 0 8px}
+
+    /* Analytics placeholder */
+    .analytics-card{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:20px;margin-bottom:12px}
+    .analytics-card h4{font-size:.88rem;font-weight:600;color:#F1F5F9;margin-bottom:6px}
+    .analytics-card p{font-size:.78rem;color:#64748B;line-height:1.5}
+  </style>
+</head>
+<body>
+
+<!-- ── Login Screen ── -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🥬</div>
+    <div class="login-title">Marketing Admin</div>
+    <div class="login-sub">Absolute Fresh — Admin access only</div>
+    <div id="login-err" class="login-err"></div>
+    <form id="login-form">
+      <div class="field">
+        <label class="lbl">Admin PIN</label>
+        <input id="l-pin" type="password" inputmode="numeric" class="inp" placeholder="••••••••" autocomplete="off" required/>
+      </div>
+      <button type="submit" class="login-btn" id="login-btn">Enter →</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Admin App ── -->
+<div id="app">
+  <div class="top-bar">
+    <span style="font-size:1.2rem">🥬</span>
+    <div class="top-bar-title">Marketing Admin</div>
+    <span class="chip" id="admin-badge">Admin</span>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="s-card">
+        <div class="s-lbl">Influencers</div>
+        <div class="s-val" style="color:#60A5FA" id="s-inf">—</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Coupons</div>
+        <div class="s-val" style="color:#4ADE80" id="s-cpn">—</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Orders via Coupon</div>
+        <div class="s-val" style="color:#FBBF24" id="s-ord">—</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Influenced Revenue</div>
+        <div class="s-val" style="color:#F59E0B;font-size:.95rem" id="s-rev">—</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="toolbar">
+      <button class="t-btn active" onclick="switchTab('influencers',this)">👥 Influencers</button>
+      <button class="t-btn" onclick="switchTab('coupons',this)">🎟️ Coupons</button>
+      <button class="t-btn" onclick="switchTab('analytics',this)">📊 Analytics</button>
+    </div>
+
+    <!-- Influencers Tab -->
+    <div id="tab-influencers">
+      <div class="grid-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name / Handle</th>
+              <th>City</th>
+              <th>Tier</th>
+              <th>Orders</th>
+              <th>Revenue</th>
+              <th>Ceiling</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="inf-body">
+            <tr class="empty-row"><td colspan="8">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Coupons Tab -->
+    <div id="tab-coupons" style="display:none">
+      <div class="grid-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Influencer</th>
+              <th>Discount</th>
+              <th>Uses</th>
+              <th>Min Order</th>
+              <th>Expires</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cpn-body">
+            <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="tab-analytics" style="display:none">
+      <div class="section-head">Commission Summary (Current Month)</div>
+      <div class="grid-wrap" style="margin-bottom:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>Influencer</th>
+              <th>Orders</th>
+              <th>Tier</th>
+              <th>Rate</th>
+              <th>Commission</th>
+            </tr>
+          </thead>
+          <tbody id="commission-body">
+            <tr class="empty-row"><td colspan="5">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="analytics-card">
+        <h4>Revenue Attribution</h4>
+        <p>Orders placed with influencer coupons will appear here once the orders module is connected to this Supabase project. The relationship flows: Coupon → Order → Revenue → Commission.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Ceiling Modal -->
+<div class="modal-overlay" id="ceiling-modal">
+  <div class="sheet">
+    <div class="handle"></div>
+    <h3>Adjust Discount Ceiling</h3>
+    <div class="sheet-sub" id="ceiling-sub">—</div>
+    <label class="lbl">New Ceiling (%)</label>
+    <input id="new-ceiling" type="number" class="sinp" min="5" max="50" step="5"/>
+    <div class="hint">Max discount this influencer can set on their coupons (5–50%)</div>
+    <div class="m-actions">
+      <button class="m-cancel" onclick="closeCeiling()">Cancel</button>
+      <button class="m-save" id="save-ceiling-btn" onclick="saveCeiling()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://fbfopgzblqmsflkfejwa.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_r7mYhsyIKtBjBKzxH8St9g_OHjTU-RQ';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let editingInfId = null;
+
+  // ── Auth (PIN-based) ─────────────────────────────────────────
+  const ADMIN_PIN = '123456789';
+
+  // Auto-login if session stored
+  if (sessionStorage.getItem('aff_admin') === 'ok') loadAdminApp();
+
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pin = document.getElementById('l-pin').value.trim();
+
+    if (pin !== ADMIN_PIN) {
+      showLoginErr('Incorrect PIN. Please try again.');
+      document.getElementById('l-pin').value = '';
+      return;
+    }
+
+    sessionStorage.setItem('aff_admin', 'ok');
+    loadAdminApp();
+  });
+
+  function loadAdminApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    Promise.all([loadStats(), loadInfluencers(), loadCoupons(), loadCommissions()]);
+  }
+
+  function showLoginErr(msg) {
+    const el = document.getElementById('login-err');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  function signOut() {
+    sessionStorage.removeItem('aff_admin');
+    location.reload();
+  }
+
+  // ── Stats ────────────────────────────────────────────────────
+  async function loadStats() {
+    const [{ data: infs }, { data: cpns }] = await Promise.all([
+      db.from('influencers').select('id'),
+      db.from('coupons').select('id'),
+    ]);
+    document.getElementById('s-inf').textContent = infs?.length ?? 0;
+    document.getElementById('s-cpn').textContent = cpns?.length ?? 0;
+
+    // Orders — only if coupon_id column exists on orders table
+    try {
+      const { data: orders } = await db
+        .from('orders')
+        .select('id, order_items(kg_ordered, unit_price)')
+        .not('coupon_id', 'is', null);
+
+      const count = orders?.length ?? 0;
+      const revenue = (orders || []).reduce((sum, o) =>
+        sum + (o.order_items || []).reduce((s, i) =>
+          s + (Number(i.kg_ordered) * Number(i.unit_price)), 0), 0);
+
+      document.getElementById('s-ord').textContent = count;
+      document.getElementById('s-rev').textContent = '₹' + revenue.toLocaleString('en-IN');
+    } catch(_) {
+      document.getElementById('s-ord').textContent = '—';
+      document.getElementById('s-rev').textContent = '—';
+    }
+  }
+
+  // ── Influencers ──────────────────────────────────────────────
+  async function loadInfluencers() {
+    const { data } = await db
+      .from('influencers')
+      .select('*')
+      .order('total_orders', { ascending: false });
+
+    const tbody = document.getElementById('inf-body');
+    if (!data?.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No influencers yet</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.map(i => {
+      const orders = i.total_orders || 0;
+      const tierLabel = orders >= 31
+        ? '<span class="tier-gold">🥇 Gold</span>'
+        : orders >= 11
+          ? '<span class="tier-silver">🥈 Silver</span>'
+          : '<span class="tier-bronze">🥉 Bronze</span>';
+      const statusPill = i.is_verified
+        ? '<span class="pill pill-verified">Verified</span>'
+        : '<span class="pill pill-active">Active</span>';
+
+      return `<tr>
+        <td class="bold">${i.name}<br/><span style="font-size:.7rem;color:#64748B;font-weight:400">${i.instagram_handle || '—'}</span></td>
+        <td style="color:#94A3B8">${i.city || '—'}</td>
+        <td>${tierLabel}</td>
+        <td class="mono">${orders}</td>
+        <td class="mono green">₹${(i.total_revenue || 0).toLocaleString('en-IN')}</td>
+        <td class="mono amber">${i.discount_ceiling || 25}%</td>
+        <td>${statusPill}</td>
+        <td>
+          <button class="act-btn" onclick="openCeiling('${i.id}','${i.name.replace(/'/g,"\\'")}',${orders},${i.total_revenue||0},${i.discount_ceiling||25})">
+            Edit Ceiling
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Coupons ──────────────────────────────────────────────────
+  async function loadCoupons() {
+    const { data } = await db
+      .from('coupons')
+      .select('*, influencers(name)')
+      .order('created_at', { ascending: false })
+      .limit(200);
+
+    const tbody = document.getElementById('cpn-body');
+    if (!data?.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No coupons yet</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.map(c => {
+      const expires = new Date(c.expires_on).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'2-digit' });
+      const statusPill = c.status === 'active'
+        ? '<span class="pill pill-active">Active</span>'
+        : `<span class="pill pill-paused">${c.status}</span>`;
+
+      return `<tr>
+        <td class="bold mono" style="color:#4ADE80">${c.code}</td>
+        <td>${c.influencers?.name || '—'}</td>
+        <td class="mono">${c.discount_value}%</td>
+        <td class="mono">${c.times_used} / ${c.usage_limit_total || '∞'}</td>
+        <td class="mono">₹${c.min_order_value || 0}</td>
+        <td style="color:#94A3B8;font-size:.78rem">${expires}</td>
+        <td>${statusPill}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Commissions ──────────────────────────────────────────────
+  async function loadCommissions() {
+    const { data } = await db
+      .from('influencers')
+      .select('name, total_orders, total_revenue, total_commission_earned')
+      .gt('total_orders', 0)
+      .order('total_orders', { ascending: false });
+
+    const tbody = document.getElementById('commission-body');
+    if (!data?.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No orders tracked yet</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.map(i => {
+      const o = i.total_orders || 0;
+      const tier = o >= 31 ? 'Gold' : o >= 11 ? 'Silver' : 'Bronze';
+      const rate = o >= 31 ? 75 : o >= 11 ? 50 : 30;
+      const commission = o * rate;
+      const tierClass = `tier-${tier.toLowerCase()}`;
+
+      return `<tr>
+        <td class="bold">${i.name}</td>
+        <td class="mono">${o}</td>
+        <td><span class="${tierClass}">${tier}</span></td>
+        <td class="mono">₹${rate}/order</td>
+        <td class="mono green">₹${commission.toLocaleString('en-IN')}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Tab switching ────────────────────────────────────────────
+  function switchTab(name, btn) {
+    ['influencers','coupons','analytics'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+    });
+    document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ── Ceiling modal ────────────────────────────────────────────
+  function openCeiling(id, name, orders, rev, current) {
+    editingInfId = id;
+    document.getElementById('ceiling-sub').textContent =
+      `${name} · ${orders} orders · ₹${Number(rev).toLocaleString('en-IN')} revenue`;
+    document.getElementById('new-ceiling').value = current;
+    document.getElementById('ceiling-modal').classList.add('show');
+  }
+
+  function closeCeiling() {
+    document.getElementById('ceiling-modal').classList.remove('show');
+  }
+
+  async function saveCeiling() {
+    const val = parseFloat(document.getElementById('new-ceiling').value);
+    if (!val || val < 5 || val > 50) return;
+    const btn = document.getElementById('save-ceiling-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    await db.from('influencers')
+      .update({ discount_ceiling: val, updated_at: new Date().toISOString() })
+      .eq('id', editingInfId);
+
+    closeCeiling();
+    btn.disabled = false;
+    btn.textContent = 'Save';
+    loadInfluencers();
+  }
+
+  document.getElementById('ceiling-modal').addEventListener('click', e => {
+    if (e.target.id === 'ceiling-modal') closeCeiling();
+  });
+</script>
+</body>
+</html>
